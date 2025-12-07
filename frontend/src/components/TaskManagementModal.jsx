@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { X, Save, Trash2, Target, Calendar } from "lucide-react";
+import { X, Save, Trash2, Target, Calendar, User } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -10,13 +10,14 @@ import {
   CardTitle,
 } from "./ui/card";
 
-export default function TaskManagementModal({ task, isOpen, onClose, onSave, onDelete }) {
+export default function TaskManagementModal({ task, isOpen, onClose, onSave, onDelete, users = null, isSubAdmin = false }) {
   const [formData, setFormData] = useState({
     title: "",
     description: "",
     status: "Pending",
     dueDate: "",
-    priority: "Medium"
+    priority: "Medium",
+    assignedTo: ""
   });
   const [errors, setErrors] = useState({});
 
@@ -27,7 +28,8 @@ export default function TaskManagementModal({ task, isOpen, onClose, onSave, onD
         description: task.description || "",
         status: task.status || "Pending",
         dueDate: task.dueDate || "",
-        priority: task.priority || "Medium"
+        priority: task.priority || "Medium",
+        assignedTo: task.assignedTo || ""
       });
     } else {
       // Set default due date to tomorrow
@@ -38,7 +40,8 @@ export default function TaskManagementModal({ task, isOpen, onClose, onSave, onD
         description: "",
         status: "Pending",
         dueDate: tomorrow.toISOString().split('T')[0],
-        priority: "Medium"
+        priority: "Medium",
+        assignedTo: ""
       });
     }
     setErrors({});
@@ -53,6 +56,11 @@ export default function TaskManagementModal({ task, isOpen, onClose, onSave, onD
     
     if (!formData.dueDate) {
       newErrors.dueDate = "Due date is required";
+    }
+
+    // If sub-admin, require user assignment
+    if (isSubAdmin && !formData.assignedTo) {
+      newErrors.assignedTo = "Please select a user to assign this task to";
     }
 
     setErrors(newErrors);
@@ -179,6 +187,35 @@ export default function TaskManagementModal({ task, isOpen, onClose, onSave, onD
                 <option value="High">High</option>
               </select>
             </div>
+
+            {/* Assign To User - Only show for sub-admin */}
+            {isSubAdmin && users && users.length > 0 && (
+              <div>
+                <Label htmlFor="assignedTo" className="text-sm font-medium mb-1 block flex items-center gap-1">
+                  <User className="w-4 h-4" />
+                  Assign To *
+                </Label>
+                <select
+                  id="assignedTo"
+                  value={formData.assignedTo}
+                  onChange={(e) => setFormData({ ...formData, assignedTo: e.target.value })}
+                  className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                    errors.assignedTo ? "border-red-500" : "border-gray-300"
+                  }`}
+                  required
+                >
+                  <option value="">Select a user...</option>
+                  {users.map((user) => (
+                    <option key={user.id} value={user.email}>
+                      {user.name} ({user.role})
+                    </option>
+                  ))}
+                </select>
+                {errors.assignedTo && (
+                  <p className="text-xs text-red-500 mt-1">{errors.assignedTo}</p>
+                )}
+              </div>
+            )}
 
             {/* Action Buttons */}
             <div className="flex items-center gap-3 pt-4">

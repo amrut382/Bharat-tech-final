@@ -64,12 +64,40 @@ const MENU_APP = [
 ];
 
 export default function Sidebar() {
-  const { sidebarOpen } = useSidebar();
+  const { sidebarOpen, toggleSidebar } = useSidebar();
+  
+  // Close sidebar on mobile when a link is clicked
+  const handleLinkClick = () => {
+    if (window.innerWidth < 1024) { // lg breakpoint
+      toggleSidebar();
+    }
+  };
   
   return (
-    <div className={`hidden lg:flex w-[220px] h-[calc(100vh-86px)] fixed left-0 top-[86px] bg-white/95 backdrop-blur-md border-r border-gray-200 shadow-xl flex-col z-30 transition-transform duration-300 ${
-      sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-    }`}>
+    <>
+      {/* Mobile backdrop overlay */}
+      {sidebarOpen && (
+        <div 
+          className="lg:hidden fixed inset-0 bg-black/50 z-40 transition-opacity duration-300"
+          onClick={toggleSidebar}
+        />
+      )}
+      
+      {/* Sidebar */}
+      <div className={`
+        fixed
+        flex
+        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+        w-[220px] 
+        h-full lg:h-[calc(100vh-70px)]
+        left-0 
+        top-0 lg:top-[70px]
+        bg-white
+        border-r border-gray-200 
+        shadow-xl 
+        flex-col z-50 lg:z-20 
+        transition-transform duration-300 ease-in-out
+      `}>
       {/* Enhanced Search Bar */}
       <div className="px-4 py-4 border-b border-gray-200 bg-gradient-to-r from-gray-50/50 to-white flex-shrink-0">
         <div className="relative group">
@@ -92,6 +120,7 @@ export default function Sidebar() {
               <NavLink
                 key={idx}
                 to={item.path}
+                onClick={handleLinkClick}
                 className={({ isActive }) =>
                   `flex items-center gap-3 p-3 rounded-xl text-sm font-medium transition-all duration-200 ${
                     isActive 
@@ -116,6 +145,7 @@ export default function Sidebar() {
               <NavLink
                 key={idx}
                 to={item.path}
+                onClick={handleLinkClick}
                 className={({ isActive }) =>
                   `flex items-center gap-3 p-3 rounded-xl text-sm font-medium transition-all duration-200 ${
                     isActive 
@@ -140,6 +170,7 @@ export default function Sidebar() {
               <NavLink
                 key={idx}
                 to={item.path}
+                onClick={handleLinkClick}
                 className={({ isActive }) =>
                   `flex items-center gap-3 p-3 rounded-xl text-sm font-medium transition-all duration-200 ${
                     isActive 
@@ -164,6 +195,7 @@ export default function Sidebar() {
               <NavLink
                 key={idx}
                 to={item.path}
+                onClick={handleLinkClick}
                 className={({ isActive }) =>
                   `flex items-center gap-3 p-3 rounded-xl text-sm font-medium transition-all duration-200 ${
                     isActive 
@@ -188,6 +220,7 @@ export default function Sidebar() {
               <NavLink
                 key={idx}
                 to={item.path}
+                onClick={handleLinkClick}
                 className={({ isActive }) =>
                   `flex items-center gap-3 p-3 rounded-xl text-sm font-medium transition-all duration-200 ${
                     isActive 
@@ -239,5 +272,6 @@ export default function Sidebar() {
         </div>
       </div>
     </div>
+    </>
   );
 }

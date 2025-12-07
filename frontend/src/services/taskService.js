@@ -111,8 +111,9 @@ export const getTaskById = (id) => {
 // Create new task
 export const createTask = (taskData) => {
   const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
-  // Check if user is employee or intern
-  const userEmail = localStorage.getItem('employeeEmail') || 
+  // Check if user is employee or intern, or if assignedTo is provided (sub-admin assignment)
+  const userEmail = taskData.assignedTo || 
+                    localStorage.getItem('employeeEmail') || 
                     localStorage.getItem('internEmail') || 
                     'employee@gmail.com';
   
@@ -121,12 +122,26 @@ export const createTask = (taskData) => {
     ...taskData,
     assignedTo: userEmail,
     status: taskData.status || 'Pending',
-    createdAt: new Date().toISOString()
+    createdAt: new Date().toISOString(),
+    assignedBy: taskData.assignedBy || null // Track who assigned the task (sub-admin)
   };
   
   tasks.push(newTask);
   localStorage.setItem('tasks', JSON.stringify(tasks));
   return newTask;
+};
+
+// Get all tasks (for sub-admin to see all tasks)
+export const getAllTasks = () => {
+  initializeTasks();
+  const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+  return tasks;
+};
+
+// Get tasks assigned to a specific user (for sub-admin)
+export const getTasksByUser = (userEmail) => {
+  const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+  return tasks.filter(task => task.assignedTo === userEmail);
 };
 
 // Update task

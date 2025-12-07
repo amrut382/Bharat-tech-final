@@ -146,20 +146,12 @@ export default function Login() {
         <div className="flex flex-col items-center w-full max-w-md">
           {/* Company Logo */}
           <div className="relative mb-4 group">
-            <div className="w-14 h-14 bg-gradient-to-br from-orange-500 via-orange-600 to-orange-700 rounded-2xl flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-orange-500/25 ring-1 ring-orange-500/20 transform group-hover:scale-105 transition-all duration-300">
-              BT
-            </div>
+           
             <div className="absolute -inset-0.5 bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl blur opacity-20 group-hover:opacity-30 transition-opacity duration-300"></div>
           </div>
 
           {/* Welcome Section */}
           <div className="text-center mb-6">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2 tracking-tight">
-            Welcome Back
-          </h1>
-            <p className="text-sm text-gray-600">
-              Sign in to your account to continue
-          </p>
           </div>
 
         {/* Professional Login Card */}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { X, Save, Trash2, UserCheck } from "lucide-react";
+import { X, Save, Trash2, UserCheck, Copy, CheckCircle, Clock, Key } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -10,7 +10,7 @@ import {
   CardTitle,
 } from "./ui/card";
 
-export default function UserManagementModal({ user, isOpen, onClose, onSave, onDelete }) {
+export default function UserManagementModal({ user, isOpen, onClose, onSave, onDelete, onGenerateLink }) {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -18,6 +18,8 @@ export default function UserManagementModal({ user, isOpen, onClose, onSave, onD
     status: "Active"
   });
   const [errors, setErrors] = useState({});
+  const [generatedResetLink, setGeneratedResetLink] = useState(null);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -36,6 +38,8 @@ export default function UserManagementModal({ user, isOpen, onClose, onSave, onD
       });
     }
     setErrors({});
+    setGeneratedResetLink(null);
+    setCopiedLink(false);
   }, [user, isOpen]);
 
   const validateForm = () => {
@@ -62,13 +66,34 @@ export default function UserManagementModal({ user, isOpen, onClose, onSave, onD
   const handleSubmit = (e) => {
     e.preventDefault();
     if (validateForm()) {
-      onSave(formData);
+      const resetLink = onSave(formData);
+      if (resetLink && !user) {
+        // Only show reset link for new users
+        setGeneratedResetLink(resetLink);
+      }
     }
+  };
+
+  const handleCopyLink = (link) => {
+    navigator.clipboard.writeText(link);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
   };
 
   const handleDelete = () => {
     if (window.confirm(`Are you sure you want to delete ${formData.name}?`)) {
       onDelete();
+    }
+  };
+
+  const handleGenerateLink = () => {
+    if (onGenerateLink && formData.email && formData.role) {
+      try {
+        const resetLink = onGenerateLink(formData.email, formData.role);
+        setGeneratedResetLink(resetLink);
+      } catch (error) {
+        alert(error.message || "Error generating reset link");
+      }
     }
   };
 
@@ -90,6 +115,7 @@ export default function UserManagementModal({ user, isOpen, onClose, onSave, onD
           </button>
         </CardHeader>
         <CardContent>
+          {(!generatedResetLink || user) && (
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Name */}
             <div>
@@ -168,6 +194,20 @@ export default function UserManagementModal({ user, isOpen, onClose, onSave, onD
               </select>
             </div>
 
+            {/* Generate Reset Link Button - Only show when editing */}
+            {user && onGenerateLink && (
+              <div className="pt-2">
+                <Button
+                  type="button"
+                  onClick={handleGenerateLink}
+                  className="w-full bg-blue-500 hover:bg-blue-600 text-white flex items-center justify-center gap-2"
+                >
+                  <Key className="w-4 h-4" />
+                  Generate Reset Link
+                </Button>
+              </div>
+            )}
+
             {/* Action Buttons */}
             <div className="flex items-center gap-3 pt-4">
               <Button
@@ -195,6 +235,81 @@ export default function UserManagementModal({ user, isOpen, onClose, onSave, onD
               </Button>
             </div>
           </form>
+          )}
+
+          {/* Reset Link Display - Show for both new users and when generated for existing users */}
+          {generatedResetLink && (
+            <div className="mt-6 pt-6 border-t border-gray-200">
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <CheckCircle className="w-5 h-5 text-green-600" />
+                  <h4 className="font-semibold text-green-700 text-sm">
+                    Password Reset Link Generated
+                  </h4>
+                </div>
+                
+                <div className="mb-3">
+                  <Label className="text-xs text-gray-600 mb-1 block">
+                    Reset Link for {formData.role} ({formData.email})
+                  </Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      value={generatedResetLink.link}
+                      readOnly
+                      className="flex-1 text-xs bg-white border-green-300"
+                    />
+                    <Button
+                      type="button"
+                      onClick={() => handleCopyLink(generatedResetLink.link)}
+                      className="bg-green-600 hover:bg-green-700 text-white px-3 py-2"
+                    >
+                      {copiedLink ? (
+                        <CheckCircle className="w-4 h-4" />
+                      ) : (
+                        <Copy className="w-4 h-4" />
+                      )}
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 text-xs text-gray-600">
+                  <Clock className="w-3 h-3" />
+                  <span>
+                    Expires: {new Date(generatedResetLink.expiresAt).toLocaleString()}
+                  </span>
+                </div>
+
+                <p className="text-xs text-gray-500 mt-2">
+                  Share this link with the {formData.role} to allow them to set their password.
+                </p>
+
+                <div className="mt-4 pt-3 border-t border-green-200 flex gap-2">
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setGeneratedResetLink(null);
+                      if (!user) {
+                        // If it's a new user, close the modal after showing link
+                        onClose();
+                      }
+                    }}
+                    className="flex-1 bg-green-600 hover:bg-green-700 text-white"
+                  >
+                    {user ? "Close" : "Done"}
+                  </Button>
+                  {user && (
+                    <Button
+                      type="button"
+                      onClick={onClose}
+                      className="flex-1 bg-gray-500 hover:bg-gray-600 text-white"
+                    >
+                      Close Modal
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
